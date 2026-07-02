@@ -1,0 +1,617 @@
+--[[
+you cant steal this script gng and its v1.1 universal script.
+                               -@01382s
+]]--
+
+local obf_bitlib = bit32 or bit;
+local obf_XOR = obf_bitlib['bxor'];
+local obf_OR = obf_bitlib['bor'];
+local obf_AND = obf_bitlib['band'];
+local obf_stringchar = string['char'];
+local obf_stringbyte = string['byte'];
+local obf_stringsub = string['sub'];
+local obf_bitlib = bit32 or bit;
+local obf_XOR = obf_bitlib['bxor'];
+local obf_tableconcat = table['concat'];
+local obf_tableinsert = table['insert'];
+local function LUAOBFUSACTOR_DECRYPT_STR_0(LUAOBFUSACTOR_STR, LUAOBFUSACTOR_KEY)
+	local result = {};
+	for i = 1, #LUAOBFUSACTOR_STR do
+		obf_tableinsert(result, obf_stringchar(obf_XOR(obf_stringbyte(obf_stringsub(LUAOBFUSACTOR_STR, i, obf_AND(i, 1) + obf_OR(i, 1))), obf_stringbyte(obf_stringsub(LUAOBFUSACTOR_KEY, 1 + (i % #LUAOBFUSACTOR_KEY), obf_AND(1 + (i % #LUAOBFUSACTOR_KEY), 1) + obf_OR(1 + (i % #LUAOBFUSACTOR_KEY), 1)))) % 256));
+	end
+	return obf_tableconcat(result);
+end
+local fov = 120;
+local aimbotEnabled = false;
+local espEnabled = true;
+local headAimEnabled = false;
+local teamCheck = false;
+local aimSmoothing = 0.2;
+local fovVisible = true;
+local currentTarget = nil;
+local currentTargetDistance = 0;
+local fovColor = Color3.fromRGB(138, 80, 255);
+local aimHotkey = LUAOBFUSACTOR_DECRYPT_STR_0("\252\204\206\54\227\153\210\10\197\204\213\119", "\126\177\163\187\69\134\219\167");
+local bindingAimKey = false;
+local wallCheck = false;
+local espBoxEnabled = true;
+local espSkeletonEnabled = false;
+local espHealthEnabled = true;
+local espNameEnabled = true;
+local espDistEnabled = true;
+local espBoxColor = Color3.fromRGB(255, 255, 255);
+local espSkeletonColor = Color3.fromRGB(255, 255, 255);
+local espHealthColor = Color3.fromRGB(80, 220, 100);
+local espNameColor = Color3.fromRGB(255, 255, 255);
+local espDistColor = Color3.fromRGB(200, 200, 200);
+local espTeamCheck = false;
+local chamsEnabled = false;
+local chamsVisColor = Color3.fromRGB(255, 255, 255);
+local chamsInvisColor = Color3.fromRGB(255, 50, 50);
+local chamsFillTrans = 0.4;
+local chamsOutlineTrans = 0;
+local rainbowESP = false;
+local rainbowChams = false;
+local rainbowFOV = false;
+local rainbowHue = 0;
+local crosshairVisible = true;
+local crosshairAngle = 0;
+local crosshairSize = 10;
+local crosshairGap = 3;
+local crosshairThick = 1.5;
+local crosshairSpeed = 55;
+local crosshairRainbow = false;
+local crosshairColor = Color3.fromRGB(255, 255, 255);
+local RunService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\17\216\36\246\249\49\219\35\198\249", "\156\67\173\74\165"));
+local Players = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\4\187\72\15\185\52\85", "\38\84\215\41\118\220\70"));
+local UserInputService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\101\5\39\0\215\94\6\55\6\205\85\4\52\27\253\85", "\158\48\118\66\114"));
+local TweenService = game:GetService(LUAOBFUSACTOR_DECRYPT_STR_0("\159\51\21\51\125\150\254\185\50\25\53\118", "\155\203\68\112\86\19\197"));
+local Camera = workspace['CurrentCamera'];
+local LocalPlayer = Players['LocalPlayer'];
+local function hsvToRgb(h, s, v)
+	local i = math.floor(h * 6) % 6;
+	local f = (h * 6) - math.floor(h * 6);
+	local p, q, t = v * (1 - s), v * (1 - (f * s)), v * (1 - ((1 - f) * s));
+	if (i == 0) then
+		return Color3.new(v, t, p);
+	elseif (i == 1) then
+		return Color3.new(q, v, p);
+	elseif (i == 2) then
+		return Color3.new(p, v, t);
+	elseif (i == 3) then
+		return Color3.new(p, q, v);
+	elseif (i == 4) then
+		return Color3.new(t, p, v);
+	else
+		return Color3.new(v, p, q);
+	end
+end
+local espObjects = {};
+local SKEL_PAIRS = {{LUAOBFUSACTOR_DECRYPT_STR_0("\110\216\55\248", "\152\38\189\86\156\32\24\133"),LUAOBFUSACTOR_DECRYPT_STR_0("\201\71\183\67\238\99\168\84\239\88", "\38\156\55\199")},{LUAOBFUSACTOR_DECRYPT_STR_0("\157\109\108\45\1\64\245\81\187\114", "\35\200\29\28\72\115\20\154"),LUAOBFUSACTOR_DECRYPT_STR_0("\53\176\198\218\159\24\59\11\172\222", "\84\121\223\177\191\237\76")},{LUAOBFUSACTOR_DECRYPT_STR_0("\142\70\217\165\40\100\63\211\168\89", "\161\219\54\169\192\90\48\80"),LUAOBFUSACTOR_DECRYPT_STR_0("\101\71\6\49\124\82\16\32\91\99\18\40", "\69\41\34\96")},{LUAOBFUSACTOR_DECRYPT_STR_0("\144\198\209\30\55\59\172\198\197\43\16\38", "\75\220\163\183\106\98"),LUAOBFUSACTOR_DECRYPT_STR_0("\46\191\141\35\245\13\173\142\37\248\16\183", "\185\98\218\235\87")},{LUAOBFUSACTOR_DECRYPT_STR_0("\231\57\33\242\242\165\220\57\53\199\204\167", "\202\171\92\71\134\190"),LUAOBFUSACTOR_DECRYPT_STR_0("\5\196\42\156\1\192\34\140", "\232\73\161\76")},{LUAOBFUSACTOR_DECRYPT_STR_0("\142\201\82\88\12\143\214\80\78\17", "\126\219\185\34\61"),LUAOBFUSACTOR_DECRYPT_STR_0("\62\199\89\122\106\66\227\247\9\220\127\96\115", "\135\108\174\62\18\30\23\147")},{LUAOBFUSACTOR_DECRYPT_STR_0("\132\224\45\195\12\155\35\215\179\251\11\217\21", "\167\214\137\74\171\120\206\83"),LUAOBFUSACTOR_DECRYPT_STR_0("\185\249\53\85\236\139\132\231\55\79\217\181\134", "\199\235\144\82\61\152")},{LUAOBFUSACTOR_DECRYPT_STR_0("\53\31\190\35\19\58\182\60\2\4\152\57\10", "\75\103\118\217"),LUAOBFUSACTOR_DECRYPT_STR_0("\245\93\119\28\173\54\198\90\116", "\126\167\52\16\116\217")},{LUAOBFUSACTOR_DECRYPT_STR_0("\228\33\55\133\166\45\243\218\61\47", "\156\168\78\64\224\212\121"),LUAOBFUSACTOR_DECRYPT_STR_0("\43\235\163\218\50\254\181\203\21\194\160\201", "\174\103\142\197")},{LUAOBFUSACTOR_DECRYPT_STR_0("\122\45\89\44\16\78\232\83\58\115\61\34", "\152\54\72\63\88\69\62"),LUAOBFUSACTOR_DECRYPT_STR_0("\248\193\232\72\248\203\249\89\198\232\235\91", "\60\180\164\142")},{LUAOBFUSACTOR_DECRYPT_STR_0("\116\91\3\61\11\226\5\93\76\41\44\32", "\114\56\62\101\73\71\141"),LUAOBFUSACTOR_DECRYPT_STR_0("\148\236\221\208\158\230\212\208", "\164\216\137\187")},{LUAOBFUSACTOR_DECRYPT_STR_0("\254\233\38\183\180\202\4\192\245\62", "\107\178\134\81\210\198\158"),LUAOBFUSACTOR_DECRYPT_STR_0("\10\7\133\206\190\13\30\146\195\184\20\11\133", "\202\88\110\226\166")},{LUAOBFUSACTOR_DECRYPT_STR_0("\241\6\133\255\222\246\31\146\242\216\239\10\133", "\170\163\111\226\151"),LUAOBFUSACTOR_DECRYPT_STR_0("\35\57\181\48\90\27\38\6\53\160\20\75\48", "\73\113\80\210\88\46\87")},{LUAOBFUSACTOR_DECRYPT_STR_0("\179\37\202\26\243\173\35\218\23\245\173\41\202", "\135\225\76\173\114"),LUAOBFUSACTOR_DECRYPT_STR_0("\40\228\191\184\184\155\168\21\249", "\199\122\141\216\208\204\221")}};
+local function newESP(player)
+	local obj = {[LUAOBFUSACTOR_DECRYPT_STR_0("\165\212\23\248\116\255\170\213\4", "\150\205\189\112\144\24")]=nil,[LUAOBFUSACTOR_DECRYPT_STR_0("\38\140\190\65\23", "\112\69\228\223\44\100\232\113")]=nil,[LUAOBFUSACTOR_DECRYPT_STR_0("\214\16\31", "\230\180\127\103\179\214\28")]={},[LUAOBFUSACTOR_DECRYPT_STR_0("\159\14\90\74\225\85\239\130", "\128\236\101\63\38\132\33")]={}};
+	for i = 1, 4 do
+		local l = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\128\160\31\65", "\175\204\201\113\36\214\139"));
+		l['Visible'] = false;
+		l['Color'] = espBoxColor;
+		l['Thickness'] = 1.5;
+		l['Transparency'] = 1;
+		table.insert(obj.box, l);
+	end
+	for i = 1, #SKEL_PAIRS do
+		local l = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\107\197\59\217", "\100\39\172\85\188"));
+		l['Visible'] = false;
+		l['Color'] = espSkeletonColor;
+		l['Thickness'] = 1;
+		l['Transparency'] = 1;
+		table.insert(obj.skeleton, l);
+	end
+	obj['healthBg'] = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\129\113\183\133", "\83\205\24\217\224"));
+	obj['healthBg']['Visible'] = false;
+	obj['healthBg']['Color'] = Color3.fromRGB(0, 0, 0);
+	obj['healthBg']['Thickness'] = 4;
+	obj['healthBg']['Transparency'] = 0.5;
+	obj['healthFill'] = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\202\204\195\56", "\93\134\165\173"));
+	obj['healthFill']['Visible'] = false;
+	obj['healthFill']['Color'] = espHealthColor;
+	obj['healthFill']['Thickness'] = 3;
+	obj['healthFill']['Transparency'] = 1;
+	obj['nameText'] = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\138\247\217\214", "\30\222\146\161\162\90\174\210"));
+	obj['nameText']['Visible'] = false;
+	obj['nameText']['Color'] = espNameColor;
+	obj['nameText']['Size'] = 13;
+	obj['nameText']['Font'] = Drawing['Fonts']['UI'];
+	obj['nameText']['Outline'] = true;
+	obj['nameText']['OutlineColor'] = Color3.fromRGB(0, 0, 0);
+	obj['nameText']['Center'] = true;
+	obj['distText'] = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\209\75\104\30", "\106\133\46\16"));
+	obj['distText']['Visible'] = false;
+	obj['distText']['Color'] = espDistColor;
+	obj['distText']['Size'] = 11;
+	obj['distText']['Font'] = Drawing['Fonts']['UI'];
+	obj['distText']['Outline'] = true;
+	obj['distText']['OutlineColor'] = Color3.fromRGB(0, 0, 0);
+	obj['distText']['Center'] = true;
+	espObjects[player] = obj;
+end
+local function removeESP(player)
+	local obj = espObjects[player];
+	if not obj then
+		return;
+	end
+	for _, l in ipairs(obj.box) do
+		l:Remove();
+	end
+	for _, l in ipairs(obj.skeleton) do
+		l:Remove();
+	end
+	obj['healthBg']:Remove();
+	obj['healthFill']:Remove();
+	obj['nameText']:Remove();
+	obj['distText']:Remove();
+	if (obj['highlight'] and obj['highlight']['Parent']) then
+		obj['highlight']:Destroy();
+	end
+	if (obj['chams'] and obj['chams']['Parent']) then
+		obj['chams']:Destroy();
+	end
+	espObjects[player] = nil;
+end
+for _, p in pairs(Players:GetPlayers()) do
+	if (p ~= LocalPlayer) then
+		newESP(p);
+	end
+end
+Players['PlayerAdded']:Connect(newESP);
+Players['PlayerRemoving']:Connect(removeESP);
+RunService['RenderStepped']:Connect(function()
+	local myChar = LocalPlayer['Character'];
+	local myHRP = myChar and myChar:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\112\53\126\253\84\79\81\36\65\243\85\84\104\33\97\232", "\32\56\64\19\156\58"));
+	local myPos = (myHRP and myHRP['Position']) or Vector3['zero'];
+	local rbC = hsvToRgb(rainbowHue, 1, 1);
+	for _, player in pairs(Players:GetPlayers()) do
+		if (player == LocalPlayer) then
+			continue;
+		end
+		local obj = espObjects[player];
+		if not obj then
+			continue;
+		end
+		local char = player['Character'];
+		local hrp = char and char:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\114\221\232\87\84\253\137\94\250\234\89\78\194\129\72\220", "\224\58\168\133\54\58\146"));
+		local hum = char and char:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\113\67\70\252\123\137\142\15", "\107\57\54\43\157\21\230\231"));
+		local alive = hrp and hum and (hum['Health'] > 0);
+		local isTeammate = espTeamCheck and (LocalPlayer['Team'] ~= nil) and (player['Team'] == LocalPlayer['Team']);
+		if (espEnabled and alive and not isTeammate) then
+			if (not obj['highlight'] or not obj['highlight']['Parent']) then
+				local hl = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\243\130\22\253\181\213\200\211\159", "\175\187\235\113\149\217\188"));
+				hl['Adornee'] = char;
+				hl['FillColor'] = espBoxColor;
+				hl['FillTransparency'] = 0.75;
+				hl['OutlineColor'] = espBoxColor;
+				hl['OutlineTransparency'] = 0.2;
+				hl['Parent'] = char;
+				obj['highlight'] = hl;
+			else
+				local bc = (rainbowESP and rbC) or espBoxColor;
+				obj['highlight']['FillColor'] = bc;
+				obj['highlight']['OutlineColor'] = bc;
+				obj['highlight']['Enabled'] = true;
+			end
+		elseif obj['highlight'] then
+			obj['highlight']['Enabled'] = false;
+		end
+		if (chamsEnabled and espEnabled and alive and not isTeammate) then
+			local camPos = Camera['CFrame']['Position'];
+			local rp = RaycastParams.new();
+			rp['FilterType'] = Enum['RaycastFilterType']['Exclude'];
+			rp['FilterDescendantsInstances'] = {(myChar or workspace),char};
+			local hit = workspace:Raycast(camPos, hrp['Position'] - camPos, rp);
+			local vis = hit == nil;
+			local fc = (rainbowChams and rbC) or (vis and chamsVisColor) or chamsInvisColor;
+			if (not obj['chams'] or not obj['chams']['Parent']) then
+				local ch = Instance.new(LUAOBFUSACTOR_DECRYPT_STR_0("\20\166\134\68\239\112\127\52\187", "\24\92\207\225\44\131\25"));
+				ch['Adornee'] = char;
+				ch['FillColor'] = fc;
+				ch['FillTransparency'] = chamsFillTrans;
+				ch['OutlineColor'] = fc;
+				ch['OutlineTransparency'] = chamsOutlineTrans;
+				ch['DepthMode'] = Enum['HighlightDepthMode']['AlwaysOnTop'];
+				ch['Parent'] = char;
+				obj['chams'] = ch;
+			else
+				obj['chams']['FillColor'] = fc;
+				obj['chams']['OutlineColor'] = fc;
+				obj['chams']['Enabled'] = true;
+			end
+		elseif obj['chams'] then
+			obj['chams']['Enabled'] = false;
+		end
+		local function hideAll()
+			for _, l in ipairs(obj.box) do
+				l['Visible'] = false;
+			end
+			for _, l in ipairs(obj.skeleton) do
+				l['Visible'] = false;
+			end
+			obj['healthBg']['Visible'] = false;
+			obj['healthFill']['Visible'] = false;
+			obj['nameText']['Visible'] = false;
+			obj['distText']['Visible'] = false;
+		end
+		if (not espEnabled or not alive or isTeammate) then
+			hideAll();
+			continue;
+		end
+		local rs, onScreen = Camera:WorldToViewportPoint(hrp.Position);
+		if not onScreen then
+			hideAll();
+			continue;
+		end
+		local dist = math.floor((myPos - hrp['Position']).Magnitude);
+		local head = char:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\99\214\185\72", "\29\43\179\216\44\123"));
+		local hs = head and Camera:WorldToViewportPoint(obf_AND(head.Position, Vector3.new(0, 0.5, 0)) + obf_OR(head.Position, Vector3.new(0, 0.5, 0)));
+		local fs = Camera:WorldToViewportPoint(hrp['Position'] - Vector3.new(0, 3, 0));
+		local topY = (hs and hs['Y']) or (rs['Y'] - 40);
+		local botY = fs['Y'];
+		local h = math.abs(botY - topY);
+		local w = h * 0.5;
+		local cx = rs['X'];
+		local x1, x2, y1, y2 = cx - (w / 2), obf_AND(cx, w / 2) + obf_OR(cx, w / 2), topY, botY;
+		if espBoxEnabled then
+			local bc = (rainbowESP and rbC) or espBoxColor;
+			local corners = {{Vector2.new(x1, y1),Vector2.new(x2, y1)},{Vector2.new(x2, y1),Vector2.new(x2, y2)},{Vector2.new(x2, y2),Vector2.new(x1, y2)},{Vector2.new(x1, y2),Vector2.new(x1, y1)}};
+			for i, l in ipairs(obj.box) do
+				l['From'] = corners[i][1];
+				l['To'] = corners[i][2];
+				l['Color'] = bc;
+				l['Visible'] = true;
+			end
+		else
+			for _, l in ipairs(obj.box) do
+				l['Visible'] = false;
+			end
+		end
+		if espSkeletonEnabled then
+			for i, pair in ipairs(SKEL_PAIRS) do
+				local pA = char:FindFirstChild(pair[1]);
+				local pB = char:FindFirstChild(pair[2]);
+				local l = obj['skeleton'][i];
+				if (pA and pB) then
+					local sA = Camera:WorldToViewportPoint(pA.Position);
+					local sB = Camera:WorldToViewportPoint(pB.Position);
+					l['From'] = Vector2.new(sA.X, sA.Y);
+					l['To'] = Vector2.new(sB.X, sB.Y);
+					l['Color'] = (rainbowESP and rbC) or espSkeletonColor;
+					l['Visible'] = true;
+				else
+					l['Visible'] = false;
+				end
+			end
+		else
+			for _, l in ipairs(obj.skeleton) do
+				l['Visible'] = false;
+			end
+		end
+		if espHealthEnabled then
+			local ratio = math.clamp(hum['Health'] / (((hum['MaxHealth'] > 0) and hum['MaxHealth']) or 100), 0, 1);
+			local bx = x1 - 6;
+			obj['healthBg']['From'] = Vector2.new(bx, y1);
+			obj['healthBg']['To'] = Vector2.new(bx, y2);
+			obj['healthBg']['Visible'] = true;
+			obj['healthFill']['From'] = Vector2.new(bx, y2);
+			obj['healthFill']['To'] = Vector2.new(bx, y2 - ((y2 - y1) * ratio));
+			obj['healthFill']['Color'] = (rainbowESP and rbC) or espHealthColor;
+			obj['healthFill']['Visible'] = true;
+		else
+			obj['healthBg']['Visible'] = false;
+			obj['healthFill']['Visible'] = false;
+		end
+		if espNameEnabled then
+			obj['nameText']['Text'] = player['DisplayName'];
+			obj['nameText']['Position'] = Vector2.new(cx, y1 - 16);
+			obj['nameText']['Color'] = (rainbowESP and rbC) or espNameColor;
+			obj['nameText']['Visible'] = true;
+		else
+			obj['nameText']['Visible'] = false;
+		end
+		if espDistEnabled then
+			obj['distText']['Text'] = dist .. "m";
+			obj['distText']['Position'] = Vector2.new(cx, obf_AND(y2, 2) + obf_OR(y2, 2));
+			obj['distText']['Color'] = (rainbowESP and rbC) or espDistColor;
+			obj['distText']['Visible'] = true;
+		else
+			obj['distText']['Visible'] = false;
+		end
+	end
+end);
+local function canSee(part)
+	local rp = RaycastParams.new();
+	rp['FilterType'] = Enum['RaycastFilterType']['Exclude'];
+	rp['FilterDescendantsInstances'] = {(LocalPlayer['Character'] or workspace),part['Parent']};
+	return workspace:Raycast(Camera['CFrame'].Position, part['Position'] - Camera['CFrame']['Position'], rp) == nil;
+end
+local function getClosest()
+	local closest, best = nil, math['huge'];
+	local sc = Camera['ViewportSize'] / 2;
+	local myChar = LocalPlayer['Character'];
+	local myHRP = myChar and myChar:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\149\204\45\77\179\214\41\72\143\214\47\88\141\216\50\88", "\44\221\185\64"));
+	local myPos = (myHRP and myHRP['Position']) or Vector3['zero'];
+	for _, p in pairs(Players:GetPlayers()) do
+		if ((p ~= LocalPlayer) and p['Character']) then
+			local tp = (headAimEnabled and p['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\41\226\73\91", "\19\97\135\40\63"))) or p['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\134\73\62\58\33\62\167\88\1\52\32\37\158\93\33\47", "\81\206\60\83\91\79"));
+			local h = p['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\102\190\221\115\33\204\68\160", "\196\46\203\176\18\79\163\45"));
+			if (tp and h and (h['Health'] > 0) and (h:GetState() ~= Enum['HumanoidStateType']['Dead'])) then
+				local sp, on = Camera:WorldToViewportPoint(tp.Position);
+				local d2 = (Vector2.new(sp.X, sp.Y) - sc)['Magnitude'];
+				if (on and (d2 < best) and (d2 <= fov)) then
+					if (not teamCheck or (p['Team'] ~= LocalPlayer['Team'])) then
+						if (not wallCheck or canSee(tp)) then
+							closest = p;
+							best = d2;
+							currentTargetDistance = math.floor((myPos - tp['Position']).Magnitude);
+						end
+					end
+				end
+			end
+		end
+	end
+	return closest;
+end
+local function isValid(p)
+	if (not p or not p['Character']) then
+		return false;
+	end
+	local h = p['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\144\55\115\31\42\244\230\188", "\143\216\66\30\126\68\155"));
+	return h and (h['Health'] > 0) and (h:GetState() ~= Enum['HumanoidStateType']['Dead']);
+end
+local function lockOn()
+	if not currentTarget then
+		return;
+	end
+	if not isValid(currentTarget) then
+		currentTarget = nil;
+		return;
+	end
+	local char = currentTarget['Character'];
+	local tp = (headAimEnabled and char:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\130\205\12\207", "\129\202\168\109\171\165\195\183"))) or char:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\10\77\58\217\208\27\239\38\106\56\215\202\36\231\48\76", "\134\66\56\87\184\190\116"));
+	if not tp then
+		currentTarget = nil;
+		return;
+	end
+	local myHRP = LocalPlayer['Character'] and LocalPlayer['Character']:FindFirstChild(LUAOBFUSACTOR_DECRYPT_STR_0("\20\36\4\186\23\228\40\49\14\62\6\175\41\234\51\33", "\85\92\81\105\219\121\139\65"));
+	if (myHRP and ((myHRP['Position']['Y'] - tp['Position']['Y']) > 80)) then
+		currentTarget = nil;
+		return;
+	end
+	if (wallCheck and not canSee(tp)) then
+		currentTarget = nil;
+		return;
+	end
+	local pred = tp['Position'] + (tp['AssemblyLinearVelocity'] * math.clamp(obf_AND(0.05, currentTargetDistance / 2000) + obf_OR(0.05, currentTargetDistance / 2000), 0.02, 0.1));
+	Camera['CFrame'] = Camera['CFrame']:Lerp(CFrame.new(Camera['CFrame'].Position, pred), aimSmoothing);
+end
+RunService['RenderStepped']:Connect(function()
+	if (not aimbotEnabled or bindingAimKey) then
+		return;
+	end
+	local pressing = false;
+	if (aimHotkey == LUAOBFUSACTOR_DECRYPT_STR_0("\208\188\69\86\121\253\232\167\68\74\114\141", "\191\157\211\48\37\28")) then
+		pressing = UserInputService:IsMouseButtonPressed(Enum['UserInputType'].MouseButton2);
+	elseif (aimHotkey == LUAOBFUSACTOR_DECRYPT_STR_0("\242\16\225\15\63\253\10\224\8\53\209\78", "\90\191\127\148\124")) then
+		pressing = UserInputService:IsMouseButtonPressed(Enum['UserInputType'].MouseButton1);
+	elseif (aimHotkey == LUAOBFUSACTOR_DECRYPT_STR_0("\85\136\59\4\125\165\59\3\108\136\32\68", "\119\24\231\78")) then
+		pressing = UserInputService:IsMouseButtonPressed(Enum['UserInputType'].MouseButton3);
+	else
+		local ok, kc = pcall(function()
+			return Enum['KeyCode'][aimHotkey];
+		end);
+		if (ok and kc) then
+			pressing = UserInputService:IsKeyDown(kc);
+		end
+	end
+	if pressing then
+		if not currentTarget then
+			currentTarget = getClosest();
+		end
+		if currentTarget then
+			lockOn();
+		end
+	else
+		currentTarget = nil;
+	end
+end);
+local fovRing = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\161\36\183\73\208\69", "\113\226\77\197\42\188\32"));
+fovRing['Thickness'] = 0.8;
+fovRing['Transparency'] = 1;
+fovRing['Filled'] = false;
+fovRing['NumSides'] = 128;
+local crossLines = {};
+for i = 1, 4 do
+	local l = Drawing.new(LUAOBFUSACTOR_DECRYPT_STR_0("\22\31\250\176", "\213\90\118\148"));
+	l['Thickness'] = crosshairThick;
+	l['Transparency'] = 1;
+	l['Visible'] = true;
+	table.insert(crossLines, l);
+end
+RunService['RenderStepped']:Connect(function(dt)
+	local center = Camera['ViewportSize'] / 2;
+	rainbowHue = (obf_AND(rainbowHue, dt * 0.22) + obf_OR(rainbowHue, dt * 0.22)) % 1;
+	local rbC = hsvToRgb(rainbowHue, 1, 1);
+	local rc;
+	if rainbowFOV then
+		rc = rbC;
+	elseif aimbotEnabled then
+		rc = (currentTarget and Color3.fromRGB(255, 70, 90)) or Color3.fromRGB(80, 230, 130);
+	else
+		rc = fovColor;
+	end
+	fovRing['Color'] = rc;
+	fovRing['Radius'] = fov;
+	fovRing['Position'] = center;
+	fovRing['Visible'] = fovVisible;
+	crosshairAngle = (obf_AND(crosshairAngle, dt * crosshairSpeed) + obf_OR(crosshairAngle, dt * crosshairSpeed)) % 360;
+	local xColor = (crosshairRainbow and rbC) or crosshairColor;
+	for i, ang in ipairs({crosshairAngle,(obf_AND(crosshairAngle, 90) + obf_OR(crosshairAngle, 90)),(obf_AND(crosshairAngle, 180) + obf_OR(crosshairAngle, 180)),(obf_AND(crosshairAngle, 270) + obf_OR(crosshairAngle, 270))}) do
+		local rad = math.rad(ang);
+		local dx, dy = math.cos(rad), math.sin(rad);
+		crossLines[i]['From'] = Vector2.new(obf_AND(center.X, dx * crosshairGap) + obf_OR(center.X, dx * crosshairGap), obf_AND(center.Y, dy * crosshairGap) + obf_OR(center.Y, dy * crosshairGap));
+		crossLines[i]['To'] = Vector2.new(obf_AND(center.X, dx * (crosshairGap + crosshairSize)) + obf_OR(center.X, dx * (crosshairGap + crosshairSize)), obf_AND(center.Y, dy * (obf_AND(crosshairGap, crosshairSize) + obf_OR(crosshairGap, crosshairSize))) + obf_OR(center.Y, dy * (obf_AND(crosshairGap, crosshairSize) + obf_OR(crosshairGap, crosshairSize))));
+		crossLines[i]['Color'] = xColor;
+		crossLines[i]['Thickness'] = crosshairThick;
+		crossLines[i]['Visible'] = crosshairVisible;
+	end
+end);
+local Library = loadstring(game:HttpGet(LUAOBFUSACTOR_DECRYPT_STR_0("\83\58\160\70\94\1\97\251\68\76\76\96\179\95\89\83\59\182\67\94\94\60\183\89\67\79\43\186\66\3\88\33\185\25\74\83\33\167\66\66\93\45\177\90\65\94\60\187\88\2\120\43\184\83\95\84\32\251\68\72\93\61\251\94\72\90\42\167\25\64\90\39\186\25\73\90\40\178", "\45\59\78\212\54")))();
+local Window = Library:Create({[LUAOBFUSACTOR_DECRYPT_STR_0("\62\87\142\142", "\144\112\54\227\235\230\78\205")]=LUAOBFUSACTOR_DECRYPT_STR_0("\147\120\94\175\136\9\160\104\46\240\220\27\146\58\0\233\222\95\243\28\7\238\213\90\167\104\25\173\158\10", "\59\211\72\111\156\176"),[LUAOBFUSACTOR_DECRYPT_STR_0("\122\143\230\32\75\164\236\33\65\149", "\77\46\231\131")]=Color3.fromRGB(155, 155, 155),[LUAOBFUSACTOR_DECRYPT_STR_0("\142\92\179\77\191\115\164\65\190\93\179\78\174", "\32\218\52\214")]=Color3.fromRGB(0, 0, 0),[LUAOBFUSACTOR_DECRYPT_STR_0("\122\31\52\165\244\150\74\84\90", "\58\46\119\81\200\145\208\37")]=Enum['Font']['Code'],[LUAOBFUSACTOR_DECRYPT_STR_0("\24\152\49\190\189\168\38\24\131\37\162\173", "\86\75\236\80\204\201\221")]=LUAOBFUSACTOR_DECRYPT_STR_0("\96\67\111\132\237\152\119\85\126\129\164\196\61\17", "\235\18\33\23\229\158")});
+local AimbotTab = Window:Tab(LUAOBFUSACTOR_DECRYPT_STR_0("\113\179\204\185\95\174", "\219\48\218\161"));
+AimbotTab:Label("── AIMBOT SETTINGS ──");
+local togAimbot = AimbotTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\193\127\125\75\215\74\160\197\120\113\75\212\91", "\128\132\17\28\41\187\47"), function(s)
+	aimbotEnabled = s;
+end);
+local togHeadAim = AimbotTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\41\55\7\62\29\32\59\11", "\61\97\82\102\90"), function(s)
+	headAimEnabled = s;
+end);
+local togTeamChk = AimbotTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\152\43\170\70\135\116\22\12\175\37", "\105\204\78\203\43\167\55\126"), function(s)
+	teamCheck = s;
+end);
+local togWallChk = AimbotTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\146\171\47\18\83\39\207\84\166\161", "\49\197\202\67\126\115\100\167"), function(s)
+	wallCheck = s;
+end);
+AimbotTab:Slider(LUAOBFUSACTOR_DECRYPT_STR_0("\17\116\233\105\178\87\90\62\78\204", "\62\87\59\191\73\224\54"), fov, 20, 500, 5, function(v)
+	fov = v;
+end);
+AimbotTab:Slider("Smoothing  (×10 = factor)", math.floor(aimSmoothing * 10), 1, 20, 1, function(v)
+	aimSmoothing = v / 10;
+end);
+AimbotTab:Label("── AIM HOTKEY ──");
+local hotkeyDrop = AimbotTab:Dropdown(LUAOBFUSACTOR_DECRYPT_STR_0("\198\11\247\137\207\13\238\194\226\27", "\169\135\98\154"), {LUAOBFUSACTOR_DECRYPT_STR_0("\230\120\49\71\248\17\221\223\99\43\90\175", "\168\171\23\68\52\157\83"),LUAOBFUSACTOR_DECRYPT_STR_0("\217\126\224\190\32\15\146\224\101\250\163\116", "\231\148\17\149\205\69\77"),LUAOBFUSACTOR_DECRYPT_STR_0("\173\168\210\232\82\221\149\179\211\244\89\172", "\159\224\199\167\155\55"),"E","Q","F","R","X","Z","C","V",LUAOBFUSACTOR_DECRYPT_STR_0("\219\246\58\198\196\251\53\212\227", "\178\151\147\92"),LUAOBFUSACTOR_DECRYPT_STR_0("\160\248\74\38\49\67\116\152\239\67\62", "\26\236\157\44\82\114\44"),LUAOBFUSACTOR_DECRYPT_STR_0("\6\43\211\79\11\34\193", "\59\74\78\181")}, function(selected)
+	aimHotkey = selected;
+end);
+local FovTab = Window:Tab(LUAOBFUSACTOR_DECRYPT_STR_0("\3\254\108", "\211\69\177\58\58"));
+FovTab:Label("── FOV CIRCLE ──");
+local togFovVis = FovTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\132\237\118\226\169\237\152\211\57\214\224\217\180\233\124", "\171\215\133\25\149\137"), function(s)
+	fovVisible = s;
+end);
+togFovVis.Set(true);
+FovTab:Label("── FOV COLOUR PRESET ──");
+FovTab:Dropdown(LUAOBFUSACTOR_DECRYPT_STR_0("\194\199\62\245\250\34", "\34\129\168\82\154\143\80\156"), {LUAOBFUSACTOR_DECRYPT_STR_0("\181\167\33\27\68\75\201\205\150\54\13\73\91\133\145\251", "\233\229\210\83\107\40\46"),LUAOBFUSACTOR_DECRYPT_STR_0("\243\71\54", "\101\161\34\82\182"),LUAOBFUSACTOR_DECRYPT_STR_0("\203\20\88\240", "\78\136\109\57\158\187\130\226"),LUAOBFUSACTOR_DECRYPT_STR_0("\25\45\252\244\48", "\145\94\95\153"),LUAOBFUSACTOR_DECRYPT_STR_0("\202\197\29\193\75", "\215\157\173\116\181\46"),LUAOBFUSACTOR_DECRYPT_STR_0("\12\177\135\254\213\34", "\186\85\212\235\146"),LUAOBFUSACTOR_DECRYPT_STR_0("\237\147\23\240\62\235", "\56\162\225\118\158\89\142")}, function(c)
+	local presets = {[LUAOBFUSACTOR_DECRYPT_STR_0("\108\16\210\191\46\221\28\77\228\170\36\217\73\9\212\230", "\184\60\101\160\207\66")]=Color3.fromRGB(138, 80, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\3\135\120", "\220\81\226\28")]=Color3.fromRGB(255, 50, 50),[LUAOBFUSACTOR_DECRYPT_STR_0("\48\204\131\245", "\167\115\181\226\155\138")]=Color3.fromRGB(50, 220, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\197\48\226\89\117", "\166\130\66\135\60\27\17")]=Color3.fromRGB(50, 230, 80),[LUAOBFUSACTOR_DECRYPT_STR_0("\115\66\199\97\53", "\80\36\42\174\21")]=Color3.fromRGB(255, 255, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\119\21\59\118\65\7", "\26\46\112\87")]=Color3.fromRGB(255, 225, 60),[LUAOBFUSACTOR_DECRYPT_STR_0("\150\49\170\122\184\186", "\212\217\67\203\20\223\223\37")]=Color3.fromRGB(255, 145, 30)};
+	fovColor = presets[c] or fovColor;
+end);
+local CrosshairTab = Window:Tab(LUAOBFUSACTOR_DECRYPT_STR_0("\153\159\167\193\169\133\169\219\168", "\178\218\237\200"));
+CrosshairTab:Label("── CROSSHAIR ──");
+local togCH = CrosshairTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\133\189\233\199\246\150\244\223\165\166\238\209\191\167", "\176\214\213\134"), function(s)
+	crosshairVisible = s;
+end);
+togCH.Set(true);
+local togCHRainbow = CrosshairTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\198\172\191\218\170\89\78\180\142\164\219\187\69\81\245\164\164", "\57\148\205\214\180\200\54"), function(s)
+	crosshairRainbow = s;
+end);
+CrosshairTab:Slider(LUAOBFUSACTOR_DECRYPT_STR_0("\32\242\33\53\98\27\242\59\116\69\2\248\48\48", "\22\114\157\85\84"), crosshairSpeed, 1, 200, 1, function(v)
+	crosshairSpeed = v;
+end);
+CrosshairTab:Slider(LUAOBFUSACTOR_DECRYPT_STR_0("\229\217\30\132\113\243\166\195\223\27", "\200\164\171\115\164\61\150"), crosshairSize, 2, 60, 1, function(v)
+	crosshairSize = v;
+end);
+CrosshairTab:Slider(LUAOBFUSACTOR_DECRYPT_STR_0("\157\241\13\81\145\187\180\36\68\147", "\227\222\148\99\37"), crosshairGap, 0, 20, 1, function(v)
+	crosshairGap = v;
+end);
+CrosshairTab:Slider(LUAOBFUSACTOR_DECRYPT_STR_0("\31\91\92\243\185\7\90\91\245\242\61\87\65\229", "\153\83\50\50\150"), math.floor(crosshairThick), 1, 10, 1, function(v)
+	crosshairThick = v;
+end);
+CrosshairTab:Label("── CROSSHAIR COLOUR PRESET ──");
+CrosshairTab:Dropdown(LUAOBFUSACTOR_DECRYPT_STR_0("\126\121\127\19\102\185", "\45\61\22\19\124\19\203"), {LUAOBFUSACTOR_DECRYPT_STR_0("\246\26\4\225\7\48\241\229\23\11\244\23\124\173\136", "\217\161\114\109\149\98\16"),LUAOBFUSACTOR_DECRYPT_STR_0("\34\53\42\108\176\113", "\20\114\64\88\28\220"),LUAOBFUSACTOR_DECRYPT_STR_0("\3\4\214", "\221\81\97\178\212\152\176"),LUAOBFUSACTOR_DECRYPT_STR_0("\238\254\28\245", "\122\173\135\125\155"),LUAOBFUSACTOR_DECRYPT_STR_0("\163\211\5\188\49", "\168\228\161\96\217\95\81"),LUAOBFUSACTOR_DECRYPT_STR_0("\226\212\34\80\32\64", "\55\187\177\78\60\79")}, function(c)
+	local presets = {[LUAOBFUSACTOR_DECRYPT_STR_0("\26\198\86\255\67\143\200\9\203\89\234\83\195\148\100", "\224\77\174\63\139\38\175")]=Color3.fromRGB(255, 255, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\180\84\74\62\136\68", "\78\228\33\56")]=Color3.fromRGB(138, 80, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\252\123\182", "\229\174\30\210\99")]=Color3.fromRGB(255, 50, 50),[LUAOBFUSACTOR_DECRYPT_STR_0("\56\244\135\95", "\89\123\141\230\49\141\93")]=Color3.fromRGB(50, 220, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\212\99\243\9\30", "\42\147\17\150\108\112")]=Color3.fromRGB(50, 230, 80),[LUAOBFUSACTOR_DECRYPT_STR_0("\54\163\33\115\232\255", "\136\111\198\77\31\135")]=Color3.fromRGB(255, 225, 60)};
+	crosshairColor = presets[c] or crosshairColor;
+end);
+local EspTab = Window:Tab(LUAOBFUSACTOR_DECRYPT_STR_0("\39\58\151", "\201\98\105\199\54\221\132\119"));
+EspTab:Label("── ESP SETTINGS ──");
+local togESP = EspTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\156\2\130\35\14\48\236\156\63\179", "\204\217\108\227\65\98\85"), function(s)
+	espEnabled = s;
+end);
+togESP.Set(true);
+EspTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\123\240\197\165\24\197\95\206\181\198\36\197\93\200", "\160\62\163\149\133\76"), function(s)
+	espTeamCheck = s;
+end);
+local togBox = EspTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\244\175\21\42\208", "\163\182\192\109\79"), function(s)
+	espBoxEnabled = s;
+end);
+togBox.Set(true);
+EspTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\7\45\5\204\240\32\41\14", "\149\84\70\96\160"), function(s)
+	espSkeletonEnabled = s;
+end);
+local togHp = EspTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\16\3\12\225\44\14\77\207\57\20", "\141\88\102\109"), function(s)
+	espHealthEnabled = s;
+end);
+togHp.Set(true);
+local togName = EspTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\157\82\199\117\9", "\161\211\51\170\16\122\93\53"), function(s)
+	espNameEnabled = s;
+end);
+togName.Set(true);
+local togDist = EspTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\223\167\161\60\250\160\177\45", "\72\155\206\210"), function(s)
+	espDistEnabled = s;
+end);
+togDist.Set(true);
+EspTab:Label("── ESP COLOUR PRESET ──");
+EspTab:Dropdown(LUAOBFUSACTOR_DECRYPT_STR_0("\100\117\76\78\124\6\84\85\3\54\6\53\20\42\58\85\110\20\45\60\74\117\65\28", "\83\38\26\52\110"), {LUAOBFUSACTOR_DECRYPT_STR_0("\111\31\46\82\93\87\111\98\93\17\38\83\84\3\110", "\38\56\119\71"),LUAOBFUSACTOR_DECRYPT_STR_0("\195\250\74\198\41\83", "\54\147\143\56\182\69"),LUAOBFUSACTOR_DECRYPT_STR_0("\228\132\251", "\191\182\225\159\41"),LUAOBFUSACTOR_DECRYPT_STR_0("\8\11\41\91", "\162\75\114\72\53\235\231"),LUAOBFUSACTOR_DECRYPT_STR_0("\171\46\65\231\93", "\98\236\92\36\130\51"),LUAOBFUSACTOR_DECRYPT_STR_0("\157\28\0\182\74\191", "\80\196\121\108\218\37\200\213")}, function(c)
+	local presets = {[LUAOBFUSACTOR_DECRYPT_STR_0("\55\123\11\107\78\78\194\36\118\4\126\94\2\158\73", "\234\96\19\98\31\43\110")]=Color3.fromRGB(255, 255, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\54\10\64\215\160\119", "\235\102\127\50\167\204\18")]=Color3.fromRGB(138, 80, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\98\164\241", "\78\48\193\149\67\36")]=Color3.fromRGB(255, 50, 50),[LUAOBFUSACTOR_DECRYPT_STR_0("\19\7\129\22", "\33\80\126\224\120")]=Color3.fromRGB(50, 220, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\203\186\6\193\82", "\60\140\200\99\164")]=Color3.fromRGB(50, 230, 80),[LUAOBFUSACTOR_DECRYPT_STR_0("\190\241\8\42\173\144", "\194\231\148\100\70")]=Color3.fromRGB(255, 225, 60)};
+	local col = presets[c];
+	if col then
+		espBoxColor = col;
+		espNameColor = col;
+		espDistColor = col;
+	end
+end);
+local ChamsTab = Window:Tab(LUAOBFUSACTOR_DECRYPT_STR_0("\101\68\192\174\229", "\168\38\44\161\195\150"));
+ChamsTab:Label("── CHAMS SETTINGS ──");
+ChamsTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\165\242\131\116\60\237\246\53\136\253\143\101", "\118\224\156\226\22\80\136\214"), function(s)
+	chamsEnabled = s;
+end);
+ChamsTab:Slider("Fill Transparency  (÷10)", math.floor(chamsFillTrans * 10), 0, 10, 1, function(v)
+	chamsFillTrans = v / 10;
+end);
+ChamsTab:Slider("Outline Transparency (÷10)", math.floor(chamsOutlineTrans * 10), 0, 10, 1, function(v)
+	chamsOutlineTrans = v / 10;
+end);
+ChamsTab:Label("── CHAMS VISIBLE COLOUR ──");
+ChamsTab:Dropdown(LUAOBFUSACTOR_DECRYPT_STR_0("\116\231\74\137\64\226\92\192\97\225\85\143\87\252", "\224\34\142\57"), {LUAOBFUSACTOR_DECRYPT_STR_0("\233\175\204\201\118\177\21\42\219\161\196\200\127\229\20", "\110\190\199\165\189\19\145\61"),LUAOBFUSACTOR_DECRYPT_STR_0("\234\254\101\248\135\194", "\167\186\139\23\136\235"),LUAOBFUSACTOR_DECRYPT_STR_0("\57\172\137\3", "\109\122\213\232"),LUAOBFUSACTOR_DECRYPT_STR_0("\201\229\167\53\224", "\80\142\151\194"),LUAOBFUSACTOR_DECRYPT_STR_0("\58\195\123\64\12\209", "\44\99\166\23")}, function(c)
+	local presets = {[LUAOBFUSACTOR_DECRYPT_STR_0("\75\255\32\34\54\228\52\211\44\48\50\177\112\227\96", "\196\28\151\73\86\83")]=Color3.fromRGB(255, 255, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\195\22\59\0\142\93", "\22\147\99\73\112\226\56\120")]=Color3.fromRGB(138, 80, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\155\108\227\251", "\237\216\21\130\149")]=Color3.fromRGB(50, 220, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\165\92\90\90\190", "\62\226\46\63\63\208\169")]=Color3.fromRGB(50, 230, 80),[LUAOBFUSACTOR_DECRYPT_STR_0("\220\28\89\143\16\26", "\62\133\121\53\227\127\109\79")]=Color3.fromRGB(255, 225, 60)};
+	chamsVisColor = presets[c] or chamsVisColor;
+end);
+ChamsTab:Label("── CHAMS INVISIBLE (WALLHACK) COLOUR ──");
+ChamsTab:Dropdown(LUAOBFUSACTOR_DECRYPT_STR_0("\57\26\36\252\197\167\160\28\17\114\214\217\162\173\5\6", "\194\112\116\82\149\182\206"), {LUAOBFUSACTOR_DECRYPT_STR_0("\11\173\72\88\136\198\11\63\169\89\20\212\171", "\110\89\200\44\120\160\130"),LUAOBFUSACTOR_DECRYPT_STR_0("\132\209\74\72\68\79", "\45\203\163\43\38\35\42\91"),LUAOBFUSACTOR_DECRYPT_STR_0("\226\144\206\51\139\172", "\52\178\229\188\67\231\201"),LUAOBFUSACTOR_DECRYPT_STR_0("\2\88\81\10", "\67\65\33\48\100\151\60")}, function(c)
+	local presets = {[LUAOBFUSACTOR_DECRYPT_STR_0("\237\226\170\152\187\251\226\168\217\230\211\243\231", "\147\191\135\206\184")]=Color3.fromRGB(255, 50, 50),[LUAOBFUSACTOR_DECRYPT_STR_0("\171\58\167\207\223\86", "\210\228\72\198\161\184\51")]=Color3.fromRGB(255, 145, 30),[LUAOBFUSACTOR_DECRYPT_STR_0("\6\92\225\0\127\203", "\174\86\41\147\112\19")]=Color3.fromRGB(138, 80, 255),[LUAOBFUSACTOR_DECRYPT_STR_0("\120\25\140\5", "\203\59\96\237\107\69\111\113")]=Color3.fromRGB(50, 220, 255)};
+	chamsInvisColor = presets[c] or chamsInvisColor;
+end);
+local RainbowTab = Window:Tab(LUAOBFUSACTOR_DECRYPT_STR_0("\22\23\165\239\51\255\192", "\183\68\118\204\129\81\144"));
+RainbowTab:Label("── RAINBOW MODES ──");
+RainbowTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\60\172\121\234\9\141\25\237\85\215\59", "\226\110\205\16\132\107"), function(s)
+	rainbowESP = s;
+end);
+RainbowTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\217\194\233\215\67\228\212\160\250\73\234\206\243", "\33\139\163\128\185"), function(s)
+	rainbowChams = s;
+end);
+RainbowTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\101\89\13\208\85\87\19\158\113\119\50", "\190\55\56\100"), function(s)
+	rainbowFOV = s;
+end);
+RainbowTab:Toggle(LUAOBFUSACTOR_DECRYPT_STR_0("\100\174\53\16\17\236\228\22\140\46\17\0\240\251\87\166\46", "\147\54\207\92\126\115\131"), function(s)
+	crosshairRainbow = s;
+end);
+local MiscTab = Window:Tab(LUAOBFUSACTOR_DECRYPT_STR_0("\32\56\38\126", "\30\109\81\85\29\109"));
+MiscTab:Label(LUAOBFUSACTOR_DECRYPT_STR_0("\223\33\5\229\110\140\239\191\49\66\231\120\143", "\156\159\17\52\214\86\190"));
+MiscTab:Label("UI: Daffy's UI Library v1.15.2");
+MiscTab:Label(LUAOBFUSACTOR_DECRYPT_STR_0("\156\230\186\180\186\206\177\168\238\178\253\143\166\224\170\252\225\175\149\181\170\234\253\145\171\225\168", "\220\206\143\221"));
+MiscTab:Label("─────────────────────────────────");
+MiscTab:Label(LUAOBFUSACTOR_DECRYPT_STR_0("\163\78\29\91\152\237\219\139\127\34\3\148\140\241\142\124\32\4\148\140\224\135\116\35\21\215\219\158\198\94\63\24\203\223\218\135\116\63", "\178\230\29\77\119\184\172"));
+MiscTab:Label(LUAOBFUSACTOR_DECRYPT_STR_0("\199\177\30\26\99\241\251\185\74\61\88\206\181\172\3\21\112\184\190\254\25\22\120\247\225\182\74\26\126\245\247\177\30\91\114\246\242\183\4\30", "\152\149\222\106\123\23"));
+MiscTab:Button(LUAOBFUSACTOR_DECRYPT_STR_0("\248\62\255\87\245\146\102\210\70\166\201\52\249\90\245\250\19\223", "\213\189\70\150\35"), function()
+	Window:Exit();
+	fovRing:Remove();
+	for _, l in ipairs(crossLines) do
+		l:Remove();
+	end
+	for _, player in pairs(Players:GetPlayers()) do
+		removeESP(player);
+	end
+end);
